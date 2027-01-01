@@ -30,11 +30,7 @@ from sklearn import metrics
 """# 1 Data Collection"""
 
 data = pd.read_csv('/content/Churn_Modelling.csv')
-# Drop the specified columns
-columns_to_drop = [
-    'Naive_Bayes_Classifier_Attrition_Flag_Card_Category_Contacts_Count_12_mon_Dependent_count_Education_Level_Months_Inactive_12_mon_2',
-    'Naive_Bayes_Classifier_Attrition_Flag_Card_Category_Contacts_Count_12_mon_Dependent_count_Education_Level_Months_Inactive_12_mon_1'
-]
+df = data.copy()
 
 df.head(4).style.set_properties(**{"background-color": "#F4F0DB","color": "black", "border-color": "black", "font-size":"8pt", 'width': 200})
 
@@ -58,16 +54,16 @@ print(types)
 
 """## 2. visualization"""
 
-heat = df.corr()
+heat = df.corr(numeric_only=True)
 plt.figure(figsize = [16,8])
 plt.title("Correlation between numerical features", size = 25, pad = 20, color = '#8cabb6')
 sns.heatmap(heat, cmap = sns.diverging_palette(20, 220, n = 200), annot = False)
 plt.show()
 
-# exploring the features that could be connect to credit limit
+# exploring the features that could be relate to account balance
 plt.scatter(df['CreditScore'], df['Balance'])
-plt.xlabel('Credit_Limit')
-plt.ylabel('Income_Category')
+plt.xlabel('Credit score')
+plt.ylabel('Balance')
 
 """## 3. Pre-Processing
 
