@@ -12,20 +12,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 import re
-from nltk.tokenize import word_tokenize
-from nltk.stem import WordNetLemmatizer
 from nltk.corpus import stopwords
-from wordcloud import WordCloud
 
 import nltk
 import os
 
-custom_download_path = r'C:\Users\ABHIRAMI.K\Documents\Movie genre classification\nltk_data'
 
 # Download specific NLTK resources
-nltk.download('punkt')
 nltk.download('stopwords')
-nltk.download('wordnet')
 
 import warnings
 
@@ -36,8 +30,8 @@ warnings.filterwarnings("ignore")
 
 # Read the txt files using pandas
 
-  train_data = pd.read_csv(r'/content/train_data.txt', delimiter=':::' ,header = None ,engine='python')
-  test_data  = pd.read_csv(r'/content/test_data.txt', delimiter=':::' ,header = None ,engine='python')
+train_data = pd.read_csv(r'/content/train_data.txt', delimiter=':::' ,header = None ,engine='python')
+test_data  = pd.read_csv(r'/content/test_data.txt', delimiter=':::' ,header = None ,engine='python')
 
 test_data_solution  = pd.read_csv(r'/content/test_data_solution.txt', delimiter=':::' ,header = None ,engine='python')
 
@@ -87,14 +81,6 @@ def preprocessing(text):
     # Remove specific characters #, @, and $
     text = re.sub(r'[#@\$]', '', text)
 
-    # tokenize and convert to list
-    tokens = word_tokenize(text)
-
-    ## Lemmatize it
-    lemmatizer  = WordNetLemmatizer()
-
-    ## lemmatize each token
-   # text = [lemmatizer.lemmatize(token) for token in tokens]
     text = text.split()
 
     text = [word for word in text if word not in stopword]
@@ -103,7 +89,7 @@ def preprocessing(text):
     return " ".join(text)
 
 ## Create list of words in discription column
-df["Despcription_clean"] =  df["Description"].apply(preprocessing)
+df["Description_clean"] =  df["Description"].apply(preprocessing)
 
 df.head()
 
@@ -162,10 +148,10 @@ data.head()
 """Split the data to test and train"""
 
 ## Split the data
-x = data["Despcription_clean"]
+x = data["Description_clean"]
 y = data["Genre"]
 
-x_train ,x_test ,y_train ,y_test = train_test_split(x ,y ,test_size = 0.5)
+x_train ,x_test ,y_train ,y_test = train_test_split(x ,y ,test_size=0.5, random_state=42, stratify=y)
 
 """Model training using TD-IDF technique"""
 
@@ -179,9 +165,9 @@ x_test1 = vectorizer.transform(x_test)
 model = LogisticRegression()
 model.fit(x_train1 ,y_train)
 print("Model Score on Training data",model.score(x_train1 ,y_train))
-print("Model Score on Training data",model.score(x_test1 ,y_test))
+print("Model Score on Test data",model.score(x_test1 ,y_test))
 y_pred = model.predict(x_test1)
-print(classification_report(y_pred ,y_test))
+print(classification_report(y_test, y_pred))
 
 
 cm = confusion_matrix(y_test, y_pred)
@@ -204,7 +190,7 @@ svm.fit(x_train1, y_train)
 print("Model Score on Training data:", svm.score(x_train1, y_train))
 print("Model Score on Test data:", svm.score(x_test1, y_test))
 y_pred = svm.predict(x_test1)
-print(classification_report(y_pred, y_test))
+print(classification_report(y_test, y_pred))
 
 # Confusion Matrix
 cm = confusion_matrix(y_test, y_pred)
